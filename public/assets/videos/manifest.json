@@ -1,0 +1,19 @@
+{
+  "cinematics": [
+    {
+      "id": "futuristic-island",
+      "order": 1,
+      "title": "Futuristic Open-World Island",
+      "mp4": "/assets/videos/cinematics/01-futuristic-island.mp4",
+      "webm": "/assets/videos/cinematics/01-futuristic-island.webm",
+      "poster": "/assets/videos/posters/01-futuristic-island.jpg",
+      "durationSec": 4,
+      "resolution": "1280x720",
+      "source": "Google Flow (Omni 1.2 Flash)",
+      "generated": "2026-12-06",
+      "verified": true,
+      "prompt": "Aerial drone shot sweeping low over a futuristic open-world island at golden hour, AAA open-world trailer style: turquoise ocean, white sand, jungle hills, waterfalls, glowing sci-fi towers and maglev rails in the cliffs, god rays, sea mist, birds, slow rising dolly."
+    }
+  ],
+  "planned": ["gaming-city", "character-walk", "aircraft-flyover", "project-hq", "landing-sequence"]
+}
