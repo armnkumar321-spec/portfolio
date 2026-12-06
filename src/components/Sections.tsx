@@ -1,11 +1,10 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Github, Linkedin } from './icons'
-import { ArrowUpRight, Mail, FileDown, Menu, X, Check, AlertCircle, GitMerge, Code2 } from 'lucide-react'
-import { Reveal, SplitText, Magnetic, SectionTitle } from './ui'
+import { ArrowUpRight, Mail, Menu, X, Check, AlertCircle, GitMerge, Code2, Play } from 'lucide-react'
+import { Reveal, SectionTitle } from './ui'
 import { links, skills, projects, mergedPRs, timeline, achievements, GITHUB_USER, type Category } from '../data/content'
 
-const Scene = lazy(() => import('./Scene'))
 const SkillOrb = lazy(() => import('./SkillOrb'))
 
 function useLowPower() {
@@ -35,33 +34,14 @@ export function Nav() {
     <nav className={`mx-auto flex max-w-6xl items-center justify-between rounded-full px-6 py-3 ${scrolled ? 'glass' : ''}`} aria-label="Main">
       <a href="#top" className="font-display text-xl font-bold grad">AK</a>
       <ul className="hidden gap-8 text-sm text-slate-300 md:flex">{nav.map((n) => <li key={n}><a className="transition hover:text-cyan" href={`#${id(n)}`}>{n}</a></li>)}</ul>
-      <button className="md:hidden" aria-label="Toggle menu" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
+      <div className="flex items-center gap-3">
+        <button onClick={() => dispatchEvent(new Event('ak:play'))} className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-cyan to-violet px-4 py-1.5 text-sm font-medium text-ink"><Play size={14} fill="currentColor" /> Play</button>
+        <button className="md:hidden" aria-label="Toggle menu" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
+      </div>
     </nav>
     <AnimatePresence>{open && <motion.ul initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="glass mx-4 mt-2 rounded-2xl p-6 md:hidden">
       {nav.map((n) => <li key={n}><a onClick={() => setOpen(false)} className="block py-3 font-display text-2xl" href={`#${id(n)}`}>{n}</a></li>)}</motion.ul>}</AnimatePresence>
   </header>
-}
-
-export function Hero() {
-  const { low, noGL } = useLowPower()
-  return <section id="top" className="relative flex min-h-svh items-center overflow-hidden">
-    <div className="absolute inset-0" aria-hidden>{noGL
-      ? <div className="h-full w-full bg-[radial-gradient(circle_at_70%_40%,rgba(139,92,246,.35),transparent_50%),radial-gradient(circle_at_30%_70%,rgba(34,211,238,.2),transparent_50%)]" />
-      : <Suspense fallback={null}><Scene low={low} /></Suspense>}</div>
-    <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-ink" />
-    <div className="relative z-10 mx-auto w-full max-w-6xl px-6">
-      <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }} className="font-mono text-sm text-cyan">Hi, I'm Aman Kumar —</motion.p>
-      <h1 className="mt-4 max-w-4xl font-display text-5xl font-bold leading-[1.05] text-white md:text-8xl"><SplitText text="Building Intelligent" /><br /><SplitText text="Systems Through" /> <SplitText className="grad" text="Code." /></h1>
-      <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.5 }} className="mt-6 max-w-xl text-lg text-slate-400">CSE (AI & ML) student · Full Stack Developer · Open Source Contributor · Future AI Researcher</motion.p>
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.7 }} className="mt-10 flex flex-wrap items-center gap-4">
-        <Magnetic href="#projects" className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan to-violet px-7 py-3.5 font-medium text-ink">Explore My Work <ArrowUpRight size={18} /></Magnetic>
-        <Magnetic href={links.resume} download className="glass inline-flex items-center gap-2 rounded-full px-7 py-3.5 font-medium text-white">Download Resume <FileDown size={18} /></Magnetic>
-        <a href={links.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="glass rounded-full p-3.5 hover:text-cyan"><Github size={20} /></a>
-        <a href={links.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="glass rounded-full p-3.5 hover:text-cyan"><Linkedin size={20} /></a>
-      </motion.div>
-      <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2 }} className="mt-8 inline-flex items-center gap-2 text-sm text-slate-400"><span className="relative flex h-2 w-2"><span className="absolute h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" /><span className="h-2 w-2 rounded-full bg-emerald-400" /></span>Open to SWE & AI/ML internships</motion.p>
-    </div>
-  </section>
 }
 
 export function About() {

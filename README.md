@@ -22,3 +22,23 @@ vercel.com → Add New → Project → import `portfolio` → Framework: Vite �
 
 ## Custom domain
 Buy a domain (Namecheap, GoDaddy, Cloudflare; e.g. amankumar.dev). In Vercel → Project → Settings → Domains, add it, then add the DNS records Vercel shows you (an A record `76.76.21.21` for the root and a CNAME `cname.vercel-dns.com` for `www`) at your registrar. HTTPS is set up automatically.
+
+## Cinematic game homepage (`feature/gaming-cinematics`)
+
+The homepage hero is a game-style title screen over a reel of six AI-generated cinematics (Google Flow, Omni 1.2 Flash).
+**Press Start** (or **Enter**, or the **Play** button in the nav) drops you onto an explorable 3D island built with React Three Fiber.
+
+| Control | Desktop | Touch |
+| --- | --- | --- |
+| Move / sprint | WASD or arrows · Shift | Left joystick |
+| Camera | Drag | Drag |
+| Enter a location | E (or click its prompt) | Tap the prompt |
+| Fast travel | M or click a beacon / minimap dot | Map button |
+| Board / land the VTOL | F at the landing pad · L to land | Plane / Land buttons, climb ▲▼ |
+| Exit to classic portfolio | Esc | Exit button |
+
+Each location opens a panel with the matching portfolio content (About, AI/ML projects, Full Stack & Web, Open Source, Skills, Contact) and a link to the classic section. All content still comes from `src/data/content.ts`; the classic sections below the hero are unchanged.
+
+- Game code: `src/game/` (`data.ts` locations and clips, `World.tsx` 3D scene, `Game.tsx` HUD and flow, `Cinematic.tsx` video transitions, `LocationPanel.tsx`, `CinematicHero.tsx`).
+- Videos: `public/assets/videos/` with `cinematics/*.webm|mp4` (720p, desktop), `mobile/*.mp4` (360p, under 768px wide), `posters/*.jpg`, and `manifest.json` (prompts and metadata).
+- Three.js is only downloaded after Press Start; no-WebGL devices get a video-only location tour, and reduced-motion users see a still poster.
