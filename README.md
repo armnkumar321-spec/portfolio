@@ -25,8 +25,8 @@ Buy a domain (Namecheap, GoDaddy, Cloudflare; e.g. amankumar.dev). In Vercel →
 
 ## Cinematic game homepage (`feature/gaming-cinematics`)
 
-The homepage hero is a live 3D island (React Three Fiber) with a slow cinematic orbit camera — drag to orbit, click a beacon to drop in. Six AI-generated cinematics (Google Flow, Omni 1.2 Flash) play as location transitions; devices without WebGL get a video reel instead.
-**Press Start** (or **Enter**, or the **Play** button in the nav) swoops the camera down to your character in the same scene.
+The homepage hero is a game-style title screen over a reel of six AI-generated cinematics (Google Flow, Omni 1.2 Flash).
+**Press Start** (or **Enter**, or the **Play** button in the nav) drops you onto an explorable 3D island built with React Three Fiber.
 
 | Control | Desktop | Touch |
 | --- | --- | --- |
@@ -41,4 +41,4 @@ Each location opens a panel with the matching portfolio content (About, AI/ML pr
 
 - Game code: `src/game/` (`data.ts` locations and clips, `World.tsx` 3D scene, `Game.tsx` HUD and flow, `Cinematic.tsx` video transitions, `LocationPanel.tsx`, `CinematicHero.tsx`).
 - Videos: `public/assets/videos/` with `cinematics/*.webm|mp4` (720p, desktop), `mobile/*.mp4` (360p, under 768px wide), `posters/*.jpg`, and `manifest.json` (prompts and metadata).
-- The 3D world streams in after page load (poster shows first) and stops rendering when the hero is scrolled away; no-WebGL devices get a video reel and location tour, and reduced-motion users see a still poster.
+- Three.js is only downloaded after Press Start; no-WebGL devices get a video-only location tour, and reduced-motion users see a still poster.

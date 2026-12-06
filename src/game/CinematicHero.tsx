@@ -1,6 +1,6 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Play, ArrowDown, FileDown, Volume2, Move3d } from 'lucide-react'
+import { Play, ArrowDown, FileDown, Volume2 } from 'lucide-react'
 import { Github, Linkedin } from '../components/icons'
 import { SplitText } from '../components/ui'
 import { links } from '../data/content'
@@ -21,44 +21,27 @@ function useCaps() {
 
 export function CinematicHero() {
   const { reduced, low, noGL } = useCaps()
-  const live = !noGL && !reduced // landing page is the live 3D island
   const [i, setI] = useState(0)
-  const [playing, setPlaying] = useState(false)
-  const [start0, setStart0] = useState<Location | null>(null)
-  const [startKey, setStartKey] = useState(0)
-  const [ready, setReady] = useState(false)
-  const [inView, setInView] = useState(true)
-  const sec = useRef<HTMLElement>(null)
+  const [play, setPlay] = useState<{ start: Location | null } | null>(null)
   const clip = reel[i]
 
-  const start = useCallback((l: Location | null = null) => { setStart0(l); setStartKey((k) => k + 1); setPlaying(true) }, [])
+  const start = useCallback((l: Location | null = null) => setPlay({ start: l }), [])
   const exit = useCallback((sectionId?: string) => {
-    setPlaying(false)
+    setPlay(null)
     if (sectionId) setTimeout(() => document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' }), 450)
-  }, [])
-
-  // stream the 3D world in once the page has settled, and only render it while the hero is on screen
-  useEffect(() => {
-    if (!live) return
-    const go = () => setTimeout(() => setReady(true), 300)
-    if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true })
-  }, [live])
-  useEffect(() => {
-    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.05 })
-    if (sec.current) io.observe(sec.current); return () => io.disconnect()
   }, [])
 
   useEffect(() => {
     const onPlay = () => start()
-    const k = (e: KeyboardEvent) => { if (!playing && e.code === 'Enter' && scrollY < innerHeight / 2 && !(e.target as HTMLElement).closest('a,button,input,textarea')) start() }
+    const k = (e: KeyboardEvent) => { if (!play && e.code === 'Enter' && scrollY < innerHeight / 2 && !(e.target as HTMLElement).closest('a,button,input,textarea')) start() }
     addEventListener('ak:play', onPlay); addEventListener('keydown', k)
     return () => { removeEventListener('ak:play', onPlay); removeEventListener('keydown', k) }
-  }, [playing, start])
+  }, [play, start])
 
-  return <section ref={sec} id="top" className="relative flex min-h-svh flex-col overflow-hidden bg-ink">
+  return <section id="top" className="relative flex min-h-svh flex-col overflow-hidden bg-ink">
     {/* trailer reel */}
     <div className="absolute inset-0" aria-hidden>
-      {live || reduced
+      {reduced
         ? <img src={clips.island.poster} alt="" className="h-full w-full object-cover" />
         : <AnimatePresence mode="sync">
             <motion.video key={clip} className="absolute inset-0 h-full w-full object-cover" autoPlay muted playsInline preload="auto" poster={clips[clip].poster}
@@ -67,18 +50,12 @@ export function CinematicHero() {
               <ClipSources id={clip} />
             </motion.video>
           </AnimatePresence>}
-    </div>
-    {/* the live 3D island: background on the landing page, fullscreen game after Press Start */}
-    {(live ? ready : playing) && <Suspense fallback={null}>
-      <Game playing={playing} start={start0} startKey={startKey} onStart={start} onExit={exit} low={low} noGL={noGL} inView={inView} />
-    </Suspense>}
-    <div className="pointer-events-none absolute inset-0" aria-hidden>
-      <div className="absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/25 to-transparent" />
-      <div className="absolute inset-0 bg-gradient-to-b from-ink/40 via-transparent to-ink" />
-      {!live && <div className="absolute inset-0 opacity-[.07] [background:repeating-linear-gradient(0deg,#fff_0_1px,transparent_1px_3px)]" />}
+      <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/40 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-b from-ink/30 via-transparent to-ink" />
+      <div className="absolute inset-0 opacity-[.07] [background:repeating-linear-gradient(0deg,#fff_0_1px,transparent_1px_3px)]" />
     </div>
 
-    <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-6 pb-8 pt-28 [&_a]:pointer-events-auto [&_button]:pointer-events-auto">
+    <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-6 pb-8 pt-28">
       <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} className="font-mono text-xs uppercase tracking-[0.35em] text-cyan">Aman Kumar · Portfolio · Season 2026</motion.p>
       <h1 className="mt-4 max-w-4xl font-display text-5xl font-bold leading-[1.02] text-white drop-shadow-[0_6px_30px_rgba(0,0,0,.6)] md:text-8xl"><SplitText text="Building Intelligent" /><br /><SplitText text="Systems Through" /> <SplitText className="grad" text="Code." /></h1>
       <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.4 }} className="mt-5 max-w-xl text-lg text-slate-300">CSE (AI & ML) student · Full Stack Developer · Open Source Contributor · Future AI Researcher</motion.p>
@@ -93,14 +70,13 @@ export function CinematicHero() {
         <a href="#about" className="inline-flex items-center gap-2 px-3 py-4 text-sm text-slate-300 hover:text-white">Classic portfolio <ArrowDown size={16} /></a>
       </motion.div>
       <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.9 }} className="mt-6 inline-flex items-center gap-2 text-sm text-slate-300"><span className="relative flex h-2 w-2"><span className="absolute h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" /><span className="h-2 w-2 rounded-full bg-emerald-400" /></span>Open to SWE & AI/ML internships</motion.p>
-      {live && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2.4 }} className="mt-3 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-slate-300"><Move3d size={14} className="text-cyan" />Live 3D · drag to orbit the island · click a beacon to drop in</motion.p>}
     </div>
 
     {/* location select strip */}
-    <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.1 }} className="pointer-events-none relative z-10 mx-auto w-full max-w-6xl px-6 pb-8 [&_button]:pointer-events-auto">
+    <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.1 }} className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-8">
       <div className="mb-3 flex items-end justify-between">
         <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-slate-400">Select location · drop straight in</p>
-        {!live && <p className="hidden items-center gap-2 font-mono text-[11px] text-slate-400 md:flex"><Volume2 size={12} />Now showing <span className="text-white">{clips[clip].title}</span> {String(i + 1).padStart(2, '0')}/{String(reel.length).padStart(2, '0')}</p>}
+        <p className="hidden items-center gap-2 font-mono text-[11px] text-slate-400 md:flex"><Volume2 size={12} />Now showing <span className="text-white">{clips[clip].title}</span> {String(i + 1).padStart(2, '0')}/{String(reel.length).padStart(2, '0')}</p>
       </div>
       <div className="flex snap-x gap-3 overflow-x-auto pb-1 md:grid md:grid-cols-6 md:overflow-visible">{locations.map((l) => (
         <button key={l.id} onClick={() => start(l)} className="group relative aspect-[16/10] w-40 shrink-0 snap-start overflow-hidden rounded-xl border border-white/10 text-left md:w-auto">
@@ -111,5 +87,8 @@ export function CinematicHero() {
         </button>))}</div>
     </motion.div>
 
+    <AnimatePresence>{play && <Suspense fallback={<div className="fixed inset-0 z-[90] grid place-items-center bg-ink font-mono text-sm text-cyan">Loading world…</div>}>
+      <Game key="game" start={play.start} onExit={exit} low={low} noGL={noGL} />
+    </Suspense>}</AnimatePresence>
   </section>
 }

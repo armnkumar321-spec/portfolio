@@ -62,9 +62,7 @@ function HoldButton({ children, on, label }: { children: React.ReactNode; on: (v
     onPointerDown={() => on(true)} onPointerUp={() => on(false)} onPointerLeave={() => on(false)} onPointerCancel={() => on(false)}>{children}</button>
 }
 
-export default function Game({ playing, start, startKey, onStart, onExit, low, noGL, inView = true }: {
-  playing: boolean; start: Location | null; startKey: number; onStart: (l: Location | null) => void; onExit: (sectionId?: string) => void; low: boolean; noGL: boolean; inView?: boolean
-}) {
+export default function Game({ start, onExit, low, noGL }: { start: Location | null; onExit: (sectionId?: string) => void; low: boolean; noGL: boolean }) {
   const w = useRef<WorldState>(createWorldState())
   const labels: LabelRefs = useRef({})
   const [mode, setMode] = useState<'walk' | 'fly'>('walk')
@@ -100,26 +98,20 @@ export default function Game({ playing, start, startKey, onStart, onExit, low, n
     cine(['landing'], best.name, () => { spawnAt(best); s.paused = false; setOv({ t: 'none' }) }, 'Touchdown')
   }, [cine, spawnAt])
 
-  // landing page <-> game: the same 3D world, the camera swoops from its orbit down to the player
+  // intro sequence on first mount
   useEffect(() => {
-    const s = w.current
-    if (playing) {
-      s.attract = false; s.swoop = noGL ? 0 : 1.6
-      spawnAt(start ?? locations[0]); setHint(true); setOv({ t: 'none' })
-    } else {
-      s.attract = true; s.mode = 'walk'; s.swoop = 0; setMode('walk'); setOv({ t: 'none' })
-      s.player.set(0, 0, 32); s.heading = Math.PI
-    }
+    if (start) cine(['aircraft', 'landing'], start.name, () => { spawnAt(start); setOv({ t: 'none' }) }, 'Deploying to')
+    else cine(['island', 'walk'], "Aman's Island", () => { spawnAt(locations[0]); setOv({ t: 'none' }) }, 'Player 1 · Entering world')
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing, startKey])
+  }, [])
 
-  useEffect(() => (playing ? bindKeyboard() : undefined), [playing])
+  useEffect(() => bindKeyboard(), [])
   useEffect(() => { w.current.paused = ov.t !== 'none' }, [ov])
-  useEffect(() => { if (!playing) return; document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = '' } }, [playing])
+  useEffect(() => { document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = '' } }, [])
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (!playing || ov.t === 'cine' || ov.t === 'panel') return
+      if (ov.t === 'cine' || ov.t === 'panel') return
       if (e.code === 'Escape') { if (ov.t === 'map') setOv({ t: 'none' }); else onExit() }
       if (ov.t !== 'none') return
       if (e.code === 'KeyE' || e.code === 'Enter') { if (nearLoc && mode === 'walk') enter(nearLoc) }
@@ -128,26 +120,24 @@ export default function Game({ playing, start, startKey, onStart, onExit, low, n
       if (e.code === 'KeyM') setOv({ t: 'map' })
     }
     addEventListener('keydown', k); return () => removeEventListener('keydown', k)
-  }, [playing, ov, nearLoc, near, mode, enter, board, land, onExit])
+  }, [ov, nearLoc, near, mode, enter, board, land, onExit])
 
   const pick = useCallback((id: string) => {
     const l = locations.find((x) => x.id === id)!
-    if (!playing) return onStart(l)
     if (w.current.mode === 'fly') return
     if (near === id) enter(l); else fastTravel(l)
-  }, [playing, onStart, near, enter, fastTravel])
+  }, [near, enter, fastTravel])
 
   const classic = (sectionId: string) => onExit(sectionId)
 
-  return <motion.div className={playing ? 'fixed inset-0 z-[90] overflow-hidden bg-[#f4c48a]' : 'absolute inset-0 overflow-hidden'} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2 }}
-    aria-label={playing ? 'Interactive island portfolio' : undefined}>
+  return <motion.div className="fixed inset-0 z-[90] overflow-hidden bg-[#f4c48a]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.4 } }} aria-label="Interactive island portfolio">
     {noGL
       ? <div className="absolute inset-0 overflow-y-auto bg-ink px-6 pb-24 pt-24"><div className="mx-auto max-w-5xl">
           <p className="font-mono text-xs uppercase tracking-[0.3em] text-cyan">Cinematic tour</p>
           <h2 className="mb-6 mt-2 font-display text-4xl font-bold text-white">Choose a location</h2>
           <LocationGrid onSelect={enter} /></div></div>
-      : <Suspense fallback={playing ? <div className="grid h-full place-items-center bg-ink font-mono text-sm text-cyan">Streaming island…</div> : null}>
-          <World w={w} low={low} onNear={setNear} onPick={pick} labels={labels} active={(playing || inView) && (ov.t === 'none' || ov.t === 'map')} />
+      : <Suspense fallback={<div className="grid h-full place-items-center bg-ink font-mono text-sm text-cyan">Streaming island…</div>}>
+          <World w={w} low={low} onNear={setNear} onPick={pick} labels={labels} active={ov.t === 'none' || ov.t === 'map'} />
         </Suspense>}
 
     {/* beacon labels, positioned by World every frame */}
@@ -156,7 +146,6 @@ export default function Game({ playing, start, startKey, onStart, onExit, low, n
         className="absolute left-0 top-0 whitespace-nowrap rounded-full border px-4 py-1.5 font-display text-sm font-bold text-white backdrop-blur-md transition-[opacity] hover:brightness-125">
         {l.name}<span className="ml-2 font-mono text-[10px] font-normal" style={{ color: l.color }}>{l.tag}</span></button>))}</div>}
 
-    {playing && <>
     {/* top bar */}
     <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-3 md:p-5">
       <div className="pointer-events-auto rounded-2xl bg-black/45 px-4 py-2 backdrop-blur">
@@ -220,6 +209,5 @@ export default function Game({ playing, start, startKey, onStart, onExit, low, n
       {ov.t === 'panel' && <LocationPanel key="panel" l={ov.l} onClose={() => setOv({ t: 'none' })} onClassic={classic} />}
       {ov.t === 'cine' && <Cinematic key={'cine' + ov.caption + ov.seq.join()} sequence={ov.seq} caption={ov.caption} sub={ov.sub} onDone={ov.then} />}
     </AnimatePresence>
-    </>}
   </motion.div>
 }

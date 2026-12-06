@@ -14,15 +14,12 @@ export interface WorldState {
   plane: { pos: THREE.Vector3; yaw: number; pitch: number; roll: number }
   near: string | null
   teleport: [number, number] | null
-  attract: boolean // landing-page mode: orbiting cinematic camera, nobody at the controls
-  attractYaw: number
-  swoop: number // seconds left of the slow camera swoop from orbit down to the player
 }
 
 export function createWorldState(): WorldState {
   return {
     mode: 'walk', paused: false, player: new THREE.Vector3(0, 0, 32), heading: Math.PI, camYaw: 0,
-    plane: { pos: new THREE.Vector3(...padPark()), yaw: 0, pitch: 0, roll: 0 }, near: null, teleport: null, attract: true, attractYaw: 0.6, swoop: 0,
+    plane: { pos: new THREE.Vector3(...padPark()), yaw: 0, pitch: 0, roll: 0 }, near: null, teleport: null,
   }
 }
 function padPark(): [number, number, number] { const p = locations.find((l) => l.id === 'pad')!.pos; return [p[0], 0.6, p[1]] }
@@ -136,16 +133,15 @@ function Pad({ l }: { l: Location }) {
 /* ---------- player ---------- */
 function Explorer({ w }: { w: MutableRefObject<WorldState> }) {
   const root = useRef<THREE.Group>(null!), legL = useRef<THREE.Group>(null!), legR = useRef<THREE.Group>(null!), armL = useRef<THREE.Group>(null!), armR = useRef<THREE.Group>(null!)
-  const phase = useRef(0), speed = useRef(0), lookFrom = useRef(new THREE.Vector3(0, 3, 0))
+  const phase = useRef(0), speed = useRef(0)
   const { camera } = useThree()
   const tmp = useMemo(() => ({ cam: new THREE.Vector3(), look: new THREE.Vector3() }), [])
 
   useFrame((_, dt) => {
     dt = Math.min(dt, 0.05)
     const s = w.current
-    if (s.teleport) { s.player.set(s.teleport[0], 0, s.teleport[1]); s.teleport = null; if (s.swoop <= 0) camera.position.set(s.player.x + Math.sin(s.camYaw) * 9, 5, s.player.z + Math.cos(s.camYaw) * 9) }
+    if (s.teleport) { s.player.set(s.teleport[0], 0, s.teleport[1]); s.teleport = null; camera.position.set(s.player.x + Math.sin(s.camYaw) * 9, 5, s.player.z + Math.cos(s.camYaw) * 9) }
     root.current.visible = s.mode === 'walk'
-    if (s.attract) { lookFrom.current.set(0, 4, 0); root.current.position.set(s.player.x, 0, s.player.z); root.current.rotation.y = s.heading; legL.current.rotation.x = legR.current.rotation.x = armL.current.rotation.x = armR.current.rotation.x = 0; return }
     if (s.mode !== 'walk') return
     let mx = 0, mz = 0
     if (!s.paused) {
@@ -174,12 +170,8 @@ function Explorer({ w }: { w: MutableRefObject<WorldState> }) {
 
     // third-person camera
     tmp.cam.set(p.x + Math.sin(s.camYaw) * 9, 4.6, p.z + Math.cos(s.camYaw) * 9)
-    const k = s.swoop > 0 ? dt * (1.2 + (1.6 - s.swoop) * 3) : dt * 5
-    s.swoop = Math.max(0, s.swoop - dt)
-    camera.position.lerp(tmp.cam, Math.min(1, k))
-    tmp.look.set(p.x, 1.6, p.z)
-    if (s.swoop > 0) { tmp.look.lerp(lookFrom.current, s.swoop / 1.6) } else lookFrom.current.copy(tmp.look)
-    camera.lookAt(tmp.look)
+    camera.position.lerp(tmp.cam, Math.min(1, dt * 5))
+    tmp.look.set(p.x, 1.6, p.z); camera.lookAt(tmp.look)
   })
 
   const suit = <meshStandardMaterial color="#1f2937" roughness={0.6} />
@@ -204,11 +196,7 @@ function VTOL({ w }: { w: MutableRefObject<WorldState> }) {
   useFrame((_, dt) => {
     dt = Math.min(dt, 0.05)
     const s = w.current, pl = s.plane
-    if (s.attract) {
-      const t = performance.now() / 1000 * 0.22
-      pl.pos.set(Math.sin(t) * 34, 15 + Math.sin(t * 2.3) * 2.5, Math.cos(t) * 34)
-      pl.yaw = Math.atan2(Math.cos(t), -Math.sin(t)); pl.roll = 0.32; pl.pitch = Math.cos(t * 2.3) * 0.08
-    } else if (s.mode === 'fly' && !s.paused) {
+    if (s.mode === 'fly' && !s.paused) {
       pl.yaw -= input.x * dt * 1.3
       const climb = (input.up ? 1 : 0) - (input.down && !input.boost ? 1 : 0) + input.y * 0.8
       pl.pitch += (climb * 0.35 - pl.pitch) * Math.min(1, dt * 3)
@@ -236,23 +224,6 @@ function VTOL({ w }: { w: MutableRefObject<WorldState> }) {
       <mesh><cylinderGeometry args={[0.45, 0.45, 0.35, 16]} /><meshStandardMaterial color="#374151" /></mesh>
       <mesh position={[0, -0.2, 0]}><cylinderGeometry args={[0.35, 0.35, 0.05, 16]} />{eng}</mesh></group>)}
   </group></group>
-}
-
-/* ---------- landing-page orbit camera ---------- */
-function AttractCam({ w }: { w: MutableRefObject<WorldState> }) {
-  const tgt = useMemo(() => new THREE.Vector3(), [])
-  useFrame(({ camera, pointer, size }, dt) => {
-    const s = w.current; if (!s.attract) return
-    dt = Math.min(dt, 0.05)
-    s.attractYaw += dt * 0.05
-    const a = s.attractYaw + pointer.x * 0.12, r = size.width < size.height ? 96 : 72
-    tgt.set(Math.sin(a) * r, 24 + pointer.y * 5, Math.cos(a) * r)
-    camera.position.lerp(tgt, Math.min(1, dt * 1.8))
-    // on wide screens aim left of the island so it sits on the right, clear of the headline
-    const k = size.width > size.height * 1.2 ? 26 : 0
-    camera.lookAt(-Math.cos(a) * k, 4, Math.sin(a) * k)
-  })
-  return null
 }
 
 /* ---------- screen-space labels (plain DOM, positioned every frame) ---------- */
@@ -291,7 +262,7 @@ function useDragOrbit(w: MutableRefObject<WorldState>) {
   useEffect(() => {
     const el = gl.domElement; let down = false, lx = 0
     const pd = (e: PointerEvent) => { down = true; lx = e.clientX }
-    const pm = (e: PointerEvent) => { if (!down) return; const dx = e.clientX - lx; lx = e.clientX; if (w.current.attract) w.current.attractYaw -= dx * 0.005; else if (w.current.mode === 'walk') w.current.camYaw -= dx * 0.006 }
+    const pm = (e: PointerEvent) => { if (!down || w.current.mode !== 'walk') return; w.current.camYaw -= (e.clientX - lx) * 0.006; lx = e.clientX }
     const pu = () => { down = false }
     el.addEventListener('pointerdown', pd); addEventListener('pointermove', pm); addEventListener('pointerup', pu)
     return () => { el.removeEventListener('pointerdown', pd); removeEventListener('pointermove', pm); removeEventListener('pointerup', pu) }
@@ -303,7 +274,7 @@ export default function World({ w, low, onNear, onPick, labels, active = true }:
   useEffect(() => () => { colliders.length = 0 }, [])
   const byKind = (k: Location['kind']) => locations.find((l) => l.kind === k)!
   return <Canvas frameloop={active ? 'always' : 'never'} shadows={!low} dpr={low ? [0.75, 1] : [1, 1.5]} gl={{ antialias: !low, powerPreference: 'high-performance' }}
-    camera={{ position: [50, 26, 50], fov: 55, near: 0.1, far: 900 }} className="touch-none">
+    camera={{ position: [0, 6, 42], fov: 55, near: 0.1, far: 900 }} className="touch-none">
     <color attach="background" args={['#f4c48a']} />
     <fog attach="fog" args={['#f2c79b', 60, 260]} />
     <Sky sunPosition={[80, 18, -100]} turbidity={6} rayleigh={2.2} mieCoefficient={0.006} mieDirectionalG={0.85} />
@@ -316,6 +287,6 @@ export default function World({ w, low, onNear, onPick, labels, active = true }:
     {locations.filter((l) => l.kind === 'beach').map((l) => <group key={l.id}>{[[-4, 3], [5, 2], [3, -4]].map(([x, z], i) => <Palm key={i} x={l.pos[0] + x} z={l.pos[1] + z} h={6} />)}</group>)}
     {locations.map((l) => <Beacon key={l.id} l={l} onPick={onPick} />)}
     <Explorer w={w} /><VTOL w={w} />
-    <Probe w={w} onNear={onNear} /><DragOrbit w={w} /><LabelProjector labels={labels} /><AttractCam w={w} />
+    <Probe w={w} onNear={onNear} /><DragOrbit w={w} /><LabelProjector labels={labels} />
   </Canvas>
 }
