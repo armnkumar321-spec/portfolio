@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Github, Linkedin } from './icons'
 import { ArrowUpRight, Mail, Menu, X, Check, AlertCircle, GitMerge, Code2, Play } from 'lucide-react'
 import { Reveal, SectionTitle } from './ui'
+import { navigate } from '../nav'
 import { links, skills, projects, mergedPRs, timeline, achievements, GITHUB_USER, type Category } from '../data/content'
 
 const SkillOrb = lazy(() => import('./SkillOrb'))
@@ -35,7 +36,7 @@ export function Nav() {
       <a href="#top" className="font-display text-xl font-bold grad">AK</a>
       <ul className="hidden gap-8 text-sm text-slate-300 md:flex">{nav.map((n) => <li key={n}><a className="transition hover:text-cyan" href={`#${id(n)}`}>{n}</a></li>)}</ul>
       <div className="flex items-center gap-3">
-        <button onClick={() => dispatchEvent(new Event('ak:play'))} className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-cyan to-violet px-4 py-1.5 text-sm font-medium text-ink"><Play size={14} fill="currentColor" /> Play</button>
+        <button onClick={() => navigate('/')} className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-cyan to-violet px-4 py-1.5 text-sm font-medium text-ink"><Play size={14} fill="currentColor" /> Drive</button>
         <button className="md:hidden" aria-label="Toggle menu" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
       </div>
     </nav>

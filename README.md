@@ -23,22 +23,36 @@ vercel.com → Add New → Project → import `portfolio` → Framework: Vite �
 ## Custom domain
 Buy a domain (Namecheap, GoDaddy, Cloudflare; e.g. amankumar.dev). In Vercel → Project → Settings → Domains, add it, then add the DNS records Vercel shows you (an A record `76.76.21.21` for the root and a CNAME `cname.vercel-dns.com` for `www`) at your registrar. HTTPS is set up automatically.
 
-## Cinematic game homepage (`feature/gaming-cinematics`)
+## Homepage: drive-around 3D world
 
-The homepage hero is a game-style title screen over a reel of six AI-generated cinematics (Google Flow, Omni 1.2 Flash).
-**Press Start** (or **Enter**, or the **Play** button in the nav) drops you onto an explorable 3D island built with React Three Fiber.
+`amankr.online/` opens a small 3D world (inspired by [Bruno Simon's portfolio](https://bruno-simon.com)): you drive a toy car,
+knock over the big **AMAN KUMAR** letters, and park on glowing pads to open projects, pull requests and profile links.
+The original scrolling portfolio lives at **`/classic`** (the "Classic site" button, the map, or the pad near the start).
 
-| Control | Desktop | Touch |
+| Control | Keyboard | Touch |
 | --- | --- | --- |
-| Move / sprint | WASD or arrows · Shift | Left joystick |
-| Camera | Drag | Drag |
-| Enter a location | E (or click its prompt) | Tap the prompt |
-| Fast travel | M or click a beacon / minimap dot | Map button |
-| Board / land the VTOL | F at the landing pad · L to land | Plane / Land buttons, climb ▲▼ |
-| Exit to classic portfolio | Esc | Exit button |
+| Drive / steer | W A S D or arrow keys | Left stick |
+| Boost | Shift | Boost button |
+| Drift | Space | — |
+| Open the pad you're on | Enter or E | Tap the prompt |
+| Reset the car | R | Reset button |
+| Horn | H | Horn button |
+| Map / fast travel | M | Map button |
+| Zoom | Mouse wheel | — |
 
-Each location opens a panel with the matching portfolio content (About, AI/ML projects, Full Stack & Web, Open Source, Skills, Contact) and a link to the classic section. All content still comes from `src/data/content.ts`; the classic sections below the hero are unchanged.
+Zones: Start (title letters), About, Contact, Projects (one board + pad per project), Skills (a wall of skill cubes to crash),
+Playground (bowling + jump ramp), Open Source (merged PRs), Achievements. A few hidden achievements pop up as toasts.
 
-- Game code: `src/game/` (`data.ts` locations and clips, `World.tsx` 3D scene, `Game.tsx` HUD and flow, `Cinematic.tsx` video transitions, `LocationPanel.tsx`, `CinematicHero.tsx`).
-- Videos: `public/assets/videos/` with `cinematics/*.webm|mp4` (720p, desktop), `mobile/*.mp4` (360p, under 768px wide), `posters/*.jpg`, and `manifest.json` (prompts and metadata).
-- Three.js is only downloaded after Press Start; no-WebGL devices get a video-only location tour, and reduced-motion users see a still poster.
+- Code: `src/world/` — `WorldPage.tsx` (start screen + HUD), `hud.tsx` (joystick, minimap, panels) and `engine/`:
+  `layout.ts` (where everything sits), `build.ts` (meshes + physics bodies), `car.ts` (raycast-vehicle physics),
+  `carVisual.ts`, `textures.ts` (all text is drawn on canvas), `audio.ts` (procedural sounds), `input.ts`, `Engine.ts` (loop, camera, events).
+- **Content still comes from `src/data/content.ts`** — add a project there and it gets its own board and pad automatically.
+- Physics: [cannon-es](https://github.com/pmndrs/cannon-es). 3D letters use Space Grotesk Bold (SIL Open Font License 1.1),
+  converted to `public/world/space-grotesk-bold.typeface.json`.
+- Three.js and the physics engine load only on the world page; devices without WebGL get the classic site automatically.
+- Debugging: open `/?debug` to get `window.__engine` (`setManual(true)`, `advance(seconds, { throttle, steer, boost })`, `draw()`).
+
+## Classic site (`/classic`)
+
+The scrolling portfolio with the cinematic video-reel hero (six AI-generated clips in `public/assets/videos/`).
+**Press Start** / **Drive** take you back to the 3D world.

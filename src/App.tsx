@@ -1,14 +1,11 @@
-import { useState } from 'react'
-import { AnimatePresence } from 'framer-motion'
-import { Cursor } from './components/ui'
-import { CinematicHero } from './game/CinematicHero'
-import { Loader, Nav, About, Skills, Projects, OpenSource, Experience, Contact } from './components/Sections'
+import { lazy, Suspense } from 'react'
+import { usePath, hasWebGL } from './nav'
+
+const WorldPage = lazy(() => import('./world/WorldPage'))
+const ClassicApp = lazy(() => import('./ClassicApp'))
 
 export default function App() {
-  const [loading, setLoading] = useState(true)
-  return <>
-    <AnimatePresence>{loading && <Loader done={() => setLoading(false)} />}</AnimatePresence>
-    <Cursor /><Nav />
-    <main><CinematicHero /><About /><Skills /><Projects /><OpenSource /><Experience /><Contact /></main>
-  </>
+  const path = usePath()
+  const classic = path.replace(/\/+$/, '') === '/classic' || !hasWebGL()
+  return <Suspense fallback={<div className={`fixed inset-0 ${classic ? 'bg-ink' : 'bg-[#2a1d3a]'}`} />}>{classic ? <ClassicApp /> : <WorldPage />}</Suspense>
 }
