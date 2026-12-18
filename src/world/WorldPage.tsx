@@ -4,7 +4,7 @@ import { Map as MapIcon, Volume2, VolumeX, Monitor, RotateCcw, Megaphone, Zap, K
 import type { Engine, Toast } from './engine/Engine'
 import type { Pad, ZoneId } from './engine/layout'
 import { ZONES } from './engine/layout'
-import { links } from '../data/content'
+import { links, featured } from '../data/content'
 import { navigate } from '../nav'
 import { glassBtn, Joystick, HoldButton, Minimap, ProjectPanel, MapPanel, HelpPanel } from './hud'
 
@@ -199,6 +199,10 @@ export default function WorldPage() {
                 <p className="text-xs text-white/60">{dev.touch ? 'Use the on-screen stick to drive' : 'WASD or arrow keys to drive · Enter to start'} · sound {muted ? 'off' : 'on'}</p>
               </div>}
           <button onClick={() => navigate('/classic')} className="mt-10 inline-flex items-center gap-2 text-sm text-white/75 underline-offset-4 hover:text-white hover:underline"><Monitor size={15} /> Prefer a normal website? Classic portfolio</button>
+          <p className="mt-5 text-sm text-white/80">
+            New project: <a href={featured.live} target="_blank" rel="noreferrer" className="font-semibold text-white underline underline-offset-4 hover:text-[#1fc8e0]">{featured.name}</a>, {featured.line}
+            {' · '}<a href={featured.repo} target="_blank" rel="noreferrer" className="text-white/75 underline underline-offset-4 hover:text-white">code</a>
+          </p>
         </div>
       </motion.div>)}</AnimatePresence>
   </div>
