@@ -1,3 +1,4 @@
+import { animatePortrait } from './portrait'
 import { Sky } from './Sky'
 import { links } from './data/content'
 import { useEffect, useRef, useState } from 'react'
@@ -21,42 +22,7 @@ export default function Dive(){
   },[])
   const canvas = useRef<HTMLCanvasElement>(null)
   const [photo,setPhoto] = useState(matchMedia('(prefers-reduced-motion: reduce)').matches)
-  useEffect(()=>{
-    const ctx = canvas.current!.getContext('2d')
-    if(!ctx) return
-    const img = new Image()
-    let frame=0, timer=0
-    img.onload=()=>{
-      ctx.drawImage(img,0,0,460,460)
-      const outline=new Path2D(document.querySelector('#aman-outline path')!.getAttribute('d')!)
-      const data=ctx.getImageData(0,0,460,460).data
-      ctx.clearRect(0,0,460,460)
-      const dots: {angle:number,x:number,y:number,a:number}[]=[]
-      for(let y=0;y<460;y+=2) for(let x=0;x<460;x+=2){
-        if(!ctx.isPointInPath(outline,x,y)) continue
-        const i=4*(460*y+x)
-        const light=(data[i]+data[i+1]+data[i+2])/765
-        const edge=Math.abs(data[i]-data[i+8])/255 || 0
-        if(Math.random()<.27+light+edge) dots.push({angle:Math.random()*Math.PI*2,x:x+Math.random(),y:y+Math.random(),a:Math.min(1,.24+light+edge*3)})
-      }
-      const start=performance.now()-(matchMedia("(prefers-reduced-motion: reduce)").matches?3300:0)
-      function draw(now:number){
-        const t=Math.min(1,(now-start)/3200)
-        ctx!.clearRect(0,0,460,460)
-        ctx!.fillStyle='#ff5626'
-        for(const p of dots){
-          const radius=(1-t)**2*(70+170*p.a)
-          ctx!.globalAlpha=p.a
-          ctx!.fillRect(p.x+radius*Math.cos(p.angle+t*3),p.y+radius*Math.sin(p.angle+t*3),1.45,1.45)
-        }
-        if(t<1) frame=requestAnimationFrame(draw)
-      }
-      frame=requestAnimationFrame(draw)
-      if(!matchMedia("(prefers-reduced-motion: reduce)").matches) timer=window.setTimeout(()=>{setPhoto(true)},4600)
-    }
-    img.src='/aman.jpg'
-    return ()=>{img.onload=null;cancelAnimationFrame(frame);clearTimeout(timer)}
-  },[cycle])
+  useEffect(()=>animatePortrait(canvas.current!,intro.current!,setPhoto),[cycle])
   const play = ()=>{
       sound()
       if(matchMedia('(prefers-reduced-motion: reduce)').matches) setPhoto(v=>!v)
@@ -70,7 +36,7 @@ export default function Dive(){
         </clipPath>
       </defs>
     </svg>
-    <audio ref={intro} src="/flyby.wav" preload="auto" onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onEnded={()=>setPlaying(false)}/>
+    <audio ref={intro} src="/song.m4a" preload="auto" onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onEnded={()=>setPlaying(false)}/>
     <Sky cycle={cycle}/>
     <div className="sun" aria-hidden="true"/>
     <header><strong><span>✳</span> Aman Kumar</strong><div><a href={links.linkedin}>LinkedIn ↗</a><a href={links.github}>GitHub ↗</a></div></header>
