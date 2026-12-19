@@ -13,3 +13,10 @@
 .dive a:hover{text-decoration:underline}
 @media(max-aspect-ratio:3/4){.dive h1{top:23%}.dive nav{flex-direction:column;gap:18px}}
 @media(prefers-reduced-motion:reduce){.dive img,.dive canvas{transition:none}}
+.fall{position:absolute;inset:0;pointer-events:none}
+.fall i{position:absolute;left:50%;top:50%}
+.fall b{position:absolute;width:1px;height:10vmax;background:linear-gradient(transparent,#ff9660);opacity:0;animation:freefall 1.05s ease-in forwards}
+@keyframes freefall{0%{transform:translateY(3vmax) scaleY(.05)}45%{opacity:.65}100%{transform:translateY(75vmax);opacity:0}}
+.dive h1{animation:approach 1.55s cubic-bezier(.12,.72,.26,1)}
+@keyframes approach{from{opacity:0;scale:.12}to{opacity:1;scale:1}}
+.dive canvas{background:#100c0b}

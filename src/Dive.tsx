@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import './dive.css'
 
 export default function Dive(){
+  const manual = useRef(false)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [photo,setPhoto] = useState(matchMedia('(prefers-reduced-motion: reduce)').matches)
   useEffect(()=>{
@@ -33,15 +34,18 @@ export default function Dive(){
         if(t<1) frame=requestAnimationFrame(draw)
       }
       frame=requestAnimationFrame(draw)
-      if(!matchMedia("(prefers-reduced-motion: reduce)").matches) timer=window.setTimeout(()=>setPhoto(true),3100)
+      if(!matchMedia("(prefers-reduced-motion: reduce)").matches) timer=window.setTimeout(()=>{if(!manual.current) setPhoto(true)},3100)
     }
     img.src='/aman.jpg'
     return ()=>{img.onload=null;cancelAnimationFrame(frame);clearTimeout(timer)}
   },[])
   return <main className={'dive '+(photo?'revealed':'')}>
+    <div aria-hidden="true" className="fall">
+      {Array.from({length:96},(_,i)=><i key={i} style={{transform:'rotate('+i*137.508+'deg)'}}><b style={{animationDelay:(i%17)*.078+'s'}}/></i>)}
+    </div>
     <header><strong>Aman Kumar</strong><a href="https://github.com/armnkumar321-spec">GitHub ↗</a></header>
     <h1>Developer</h1>
-    <button className="portrait" aria-label="Toggle Aman Kumar’s particle portrait" aria-pressed={photo} onClick={()=>setPhoto(v=>!v)}>
+    <button className="portrait" aria-label="Toggle Aman Kumar’s particle portrait" aria-pressed={photo} onClick={()=>{manual.current=true;setPhoto(v=>!v)}}>
       <canvas ref={canvas} width="460" height="460"/>
       <img src="/aman.jpg" alt="Aman Kumar"/>
     </button>
