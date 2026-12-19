@@ -3,9 +3,10 @@
 .dive header{inset:5% 5% auto;justify-content:space-between}
 .dive strong{font-size:22px;letter-spacing:-1px}
 .dive h1{position:absolute;top:26%;width:100%;text-align:center;text-transform:uppercase;font:1000 15vw/.85 Arial,sans-serif;letter-spacing:-.076em;transform:scale(.94,1.66);background:linear-gradient(#ffeed4,#47362b);background-clip:text;color:transparent}
-.dive.revealed h1{background-image:linear-gradient(#ff5626,#671609)}
-.dive .portrait{position:absolute;top:51%;left:50%;transform:translate(-50%,-50%);width:min(80svh,112vw,790px);aspect-ratio:1;cursor:pointer;mask-image:linear-gradient(black 58%,transparent 97%)}
-.dive canvas,.dive img{position:absolute;inset:0;width:100%;height:100%;transition:opacity .8s;clip-path:polygon(33% 14%,35% 8%,40% 4%,45% 1.6%,53% 1%,59% 3%,63% 7%,64% 15%,62% 26%,65% 28%,64% 37%,62% 38%,60% 47%,64% 53%,91% 64%,94% 69%,100% 100%,3% 100%,10% 65%,34% 54%,39% 48%,37% 41%,33% 37%,33% 28%,35% 27%)}
+.dive h1::after{content:"Developer";position:absolute;inset:0;background:linear-gradient(#ff5626,#671609);background-clip:text;opacity:0;transition:opacity 2.2s}
+.dive.revealed h1::after{opacity:1}
+.dive .portrait{position:absolute;top:51%;left:50%;transform:translate(-50%,-50%);width:min(76svh,99vw,680px);aspect-ratio:1;cursor:pointer;mask-image:linear-gradient(black 58%,transparent 97%)}
+.dive canvas,.dive img{position:absolute;inset:0;width:100%;height:100%;transition:opacity 2.2s ease-in-out;clip-path:url(#aman-outline)}
 .dive img,.dive.revealed canvas{opacity:0}
 .dive.revealed img{opacity:1}
 .dive nav{bottom:7%;width:100%;justify-content:center;gap:26px;font-size:14px}
@@ -15,8 +16,8 @@
 @media(prefers-reduced-motion:reduce){.dive img,.dive canvas{transition:none}}
 .fall{position:absolute;inset:0;pointer-events:none}
 .fall i{position:absolute;left:50%;top:50%}
-.fall b{position:absolute;width:1px;height:10vmax;background:linear-gradient(transparent,#ff9660);opacity:0;animation:freefall 1.05s ease-in forwards}
+.fall b{position:absolute;width:1px;height:10vmax;background:linear-gradient(transparent,#ff9660);opacity:0;animation:freefall 2.1s ease-in forwards}
 @keyframes freefall{0%{transform:translateY(3vmax) scaleY(.05)}45%{opacity:.65}100%{transform:translateY(75vmax);opacity:0}}
-.dive h1{animation:approach 1.55s cubic-bezier(.12,.72,.26,1)}
+.dive h1{animation:approach 3.2s cubic-bezier(.12,.72,.26,1)}
 @keyframes approach{from{opacity:0;scale:.12}to{opacity:1;scale:1}}
 .dive canvas{background:#100c0b}
