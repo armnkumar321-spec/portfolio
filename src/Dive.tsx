@@ -70,7 +70,7 @@ export default function Dive(){
         </clipPath>
       </defs>
     </svg>
-    <audio ref={intro} src="/impact.wav" preload="auto" onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onEnded={()=>setPlaying(false)}/>
+    <audio ref={intro} src="/flyby.wav" preload="auto" onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onEnded={()=>setPlaying(false)}/>
     <Sky cycle={cycle}/>
     <div className="sun" aria-hidden="true"/>
     <header><strong><span>✳</span> Aman Kumar</strong><div><a href={links.linkedin}>LinkedIn ↗</a><a href={links.github}>GitHub ↗</a></div></header>
