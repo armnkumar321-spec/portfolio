@@ -1,0 +1,31 @@
+.rush{position:fixed;inset:0;isolation:isolate;background:radial-gradient(ellipse at 50% 52%,#ffcb6e 0%,#fa6262 21%,#731c62 43%,#180f38 69%,#08091e 95%);font:500 15px Inter,sans-serif;color:white;user-select:none;overflow:hidden}
+.solar{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);width:min(32vh,56vw);aspect-ratio:1;border-radius:100%;background:linear-gradient(#ffffcf,#ff9a49 60%,#ff3355);mask-image:linear-gradient(black 45%,transparent 45%),repeating-linear-gradient(black 0 6%,transparent 6% 8%)}
+.rush canvas,.rush:after{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.rush:after{content:'';pointer-events:none;background:linear-gradient(#04041d99,transparent 34%,transparent 63%,#040519ee 94%);z-index:1}
+.rush header,.rush section{position:absolute;z-index:2}
+.rush header,.rush header div{display:flex;align-items:center;gap:10px}
+.rush header{justify-content:space-between;inset:4% 4% auto}
+.rush button,.rush a{cursor:pointer;transition:color .2s,background .2s}
+.rush button{background:#10102f99;border:1px solid #ffffff42;padding:10px 16px;border-radius:30px}
+.rush button:hover,.rush a:hover{color:#65ffff}
+.rush .title,.rush .launch,.telemetry{text-align:center;width:100%;pointer-events:none;text-shadow:0 2px 16px #1f0b39}
+.rush .title{top:16%}
+.rush small,.telemetry{font:600 12px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase}
+.rush h1{font:italic 1000 min(12vw,13vh)/1 'Space Grotesk',sans-serif;letter-spacing:-.08em;margin:10px 0 16px;transform:skew(-5deg);text-shadow:0 5px #421644}
+.rush em{color:#ffba5e}
+.rush .launch{bottom:4%;display:grid;gap:14px;justify-items:center;font-size:13px}
+.launch a,.launch button{pointer-events:auto}
+.rush .go{background:#8ffff6;color:#090d24;font-weight:800;min-width:210px;padding:16px 34px;font-size:16px;box-shadow:0 0 35px #27feff55}
+.rush .go:hover{background:white;color:#090d24}
+.launch a{color:#bcbed7}
+.telemetry{top:14%}
+.telemetry progress{display:block;margin:12px auto;width:min(320px,70vw);height:5px;accent-color:cyan}
+.telemetry p{color:#9bffff;font-size:18px;height:42px;animation:signal .4s ease-out}
+@keyframes signal{from{transform:translateY(12px);opacity:0}}
+.rush .archive{inset:0;margin:auto;width:min(92vw,700px);height:84%;overflow:auto;padding:26px;background:#0a0a23fa;border-radius:20px;border:1px solid #ffffff33;box-shadow:0 0 0 100vmax #020418aa;user-select:text}
+.archive button{float:right}.archive h2{font-size:24px}.archive article{margin-top:22px;border-top:1px solid #ffffff25;padding-top:15px}.archive h3{font-size:19px}.archive p{color:#c3c3dc;line-height:1.5;margin:8px 0}.archive a{margin-right:20px;color:#75fff7}
+@media(max-width:600px){.rush header{font-size:11px;inset:3% 2% auto}.rush header div{gap:4px}.rush header button{padding:8px 7px}.rush .title{top:19%;font-size:13px}.rush small,.telemetry{font-size:10px}.rush .launch{bottom:7%}}
+@media(max-height:620px){.rush .launch{gap:5px;bottom:2%}.rush .title{top:13%;font-size:12px}.rush h1{margin:3px 0}.rush .go{padding:9px}.rush .launch small,.rush .title small{display:none}.telemetry{top:17%}}
+.guide{position:fixed;bottom:8%;left:50%;transform:translateX(-50%);background:#0b0a23cc;padding:10px 18px;border-radius:24px;font-size:15px}
+.rush .title p{text-shadow:0 1px 4px #20072f,0 0 12px #300829}
+@media(min-width:800px){.rush .title{top:13%}}
