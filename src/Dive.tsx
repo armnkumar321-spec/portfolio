@@ -17,8 +17,24 @@ export default function Dive(){
   useEffect(()=>{
     const track=intro.current!
     track.volume=.65
-    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)sound()
-    return ()=>track.pause()
+    const events=['click','keydown'] as const
+    function detach(){
+      for(const type of events)window.removeEventListener(type,activate)
+      track.removeEventListener('play',detach)
+    }
+    function activate(event:Event){
+      if(event.target instanceof Element && event.target.closest('button,a'))return
+      if(event instanceof KeyboardEvent && (event.repeat||event.metaKey||event.ctrlKey||event.altKey))return
+      if(track.paused&&!track.ended){
+        sound()
+        setPhoto(matchMedia('(prefers-reduced-motion: reduce)').matches)
+        replay(v=>v+1)
+      }
+    }
+    for(const type of events)window.addEventListener(type,activate)
+    track.addEventListener('play',detach)
+    void track.play().catch(()=>{})
+    return ()=>{detach();track.pause()}
   },[])
   const canvas = useRef<HTMLCanvasElement>(null)
   const [photo,setPhoto] = useState(matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -36,7 +52,7 @@ export default function Dive(){
         </clipPath>
       </defs>
     </svg>
-    <audio ref={intro} src="/song.m4a" preload="auto" onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onEnded={()=>setPlaying(false)}/>
+    <audio autoPlay ref={intro} src="/song.m4a" preload="auto" onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onEnded={()=>setPlaying(false)}/>
     <Sky cycle={cycle}/>
     <div className="sun" aria-hidden="true"/>
     <header><strong><span>✳</span> Aman Kumar</strong><div><a href={links.linkedin}>LinkedIn ↗</a><a href={links.github}>GitHub ↗</a></div></header>
@@ -49,11 +65,7 @@ export default function Dive(){
     <footer>
       <p>Software engineer <span>✦</span> AI &amp; open source</p>
       <nav><a href="/classic">View portfolio ↗</a><a href="/explore">Explore 3D world →</a></nav>
-      <button className="soundtrack" onClick={()=>{
-        if(playing)intro.current?.pause()
-        else if(matchMedia('(prefers-reduced-motion: reduce)').matches)sound()
-        else play()
-      }}>{playing?'Ⅱ  Stop sound':'▶  Play with sound'}</button>
+      {playing&&<button className="soundtrack" onClick={()=>intro.current?.pause()}>Ⅱ  Stop sound</button>}
       <button className="again" onClick={play}>↻　Replay dive</button>
     </footer>
   </main>
