@@ -5,6 +5,20 @@ import './dive.css'
 
 export default function Dive(){
   const [cycle,replay] = useState(0)
+  const intro=useRef<HTMLAudioElement>(null)
+  const [playing,setPlaying]=useState(false)
+  function sound(){
+    const track=intro.current
+    if(!track)return
+    track.currentTime=0
+    void track.play().catch(()=>{})
+  }
+  useEffect(()=>{
+    const track=intro.current!
+    track.volume=.65
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)sound()
+    return ()=>track.pause()
+  },[])
   const canvas = useRef<HTMLCanvasElement>(null)
   const [photo,setPhoto] = useState(matchMedia('(prefers-reduced-motion: reduce)').matches)
   useEffect(()=>{
@@ -44,6 +58,7 @@ export default function Dive(){
     return ()=>{img.onload=null;cancelAnimationFrame(frame);clearTimeout(timer)}
   },[cycle])
   const play = ()=>{
+      sound()
       if(matchMedia('(prefers-reduced-motion: reduce)').matches) setPhoto(v=>!v)
       else {setPhoto(false);replay(v=>v+1)}
     }
@@ -55,6 +70,7 @@ export default function Dive(){
         </clipPath>
       </defs>
     </svg>
+    <audio ref={intro} src="/impact.wav" preload="auto" onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onEnded={()=>setPlaying(false)}/>
     <Sky cycle={cycle}/>
     <div className="sun" aria-hidden="true"/>
     <header><strong><span>✳</span> Aman Kumar</strong><div><a href={links.linkedin}>LinkedIn ↗</a><a href={links.github}>GitHub ↗</a></div></header>
@@ -67,6 +83,11 @@ export default function Dive(){
     <footer>
       <p>Software engineer <span>✦</span> AI &amp; open source</p>
       <nav><a href="/classic">View portfolio ↗</a><a href="/explore">Explore 3D world →</a></nav>
+      <button className="soundtrack" onClick={()=>{
+        if(playing)intro.current?.pause()
+        else if(matchMedia('(prefers-reduced-motion: reduce)').matches)sound()
+        else play()
+      }}>{playing?'Ⅱ  Stop sound':'▶  Play with sound'}</button>
       <button className="again" onClick={play}>↻　Replay dive</button>
     </footer>
   </main>

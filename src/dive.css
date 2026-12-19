@@ -29,3 +29,4 @@
 }
 @media(max-height:650px){.dive nav{margin:10px auto}.dive nav a{padding-block:10px}.dive footer{bottom:2%}}
 @media(prefers-reduced-motion:reduce){.again{display:none}}
+.dive .soundtrack{cursor:pointer;font:600 12px Inter,sans-serif;color:#ffb993;padding:7px 14px;border-radius:20px;border:1px solid #ffb99366;margin-right:16px}.dive .soundtrack:hover{background:#402018}
