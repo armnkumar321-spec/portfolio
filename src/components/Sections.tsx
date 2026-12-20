@@ -17,15 +17,8 @@ function useLowPower() {
   }, [])
 }
 
-export function Loader({ done }: { done: () => void }) {
-  useEffect(() => { const t = setTimeout(done, 1400); return () => clearTimeout(t) }, [done])
-  return <motion.div className="fixed inset-0 z-[200] grid place-items-center bg-ink" exit={{ opacity: 0, transition: { duration: 0.6 } }}>
-    <div className="text-center"><motion.p className="font-display text-5xl font-bold grad" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}>AK</motion.p>
-      <div className="mt-6 h-px w-40 overflow-hidden bg-white/10"><motion.div className="h-full bg-gradient-to-r from-cyan to-violet" initial={{ x: '-100%' }} animate={{ x: 0 }} transition={{ duration: 1.2 }} /></div></div>
-  </motion.div>
-}
-
-const nav = ['About', 'Skills', 'Projects', 'Open Source', 'Experience', 'Contact']
+const copyrightYear=new Date().getFullYear()
+const nav = ['Projects', 'About', 'Skills', 'Open Source', 'Experience', 'Contact']
 const id = (s: string) => s.toLowerCase().replace(/\s/g, '-')
 
 export function Nav() {
@@ -33,7 +26,7 @@ export function Nav() {
   useEffect(() => { const f = () => setScrolled(scrollY > 40); addEventListener('scroll', f); return () => removeEventListener('scroll', f) }, [])
   return <header className={`fixed inset-x-0 top-0 z-50 transition-all ${scrolled ? 'py-3' : 'py-6'}`}>
     <nav className={`mx-auto flex max-w-6xl items-center justify-between rounded-full px-6 py-3 ${scrolled ? 'glass' : ''}`} aria-label="Main">
-      <a href="#top" className="font-display text-xl font-bold grad">AK</a>
+      <a href="/" aria-label="Aman Kumar home" className="font-display text-xl font-bold grad">AK</a>
       <ul className="hidden gap-8 text-sm text-slate-300 md:flex">{nav.map((n) => <li key={n}><a className="transition hover:text-cyan" href={`#${id(n)}`}>{n}</a></li>)}</ul>
       <div className="flex items-center gap-3">
         <button onClick={() => navigate('/explore')} className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-cyan to-violet px-4 py-1.5 text-sm font-medium text-ink"><Play size={14} fill="currentColor" /> Play</button>
@@ -47,7 +40,7 @@ export function Nav() {
 
 export function About() {
   return <section id="about" className="mx-auto max-w-6xl px-6 py-32">
-    <SectionTitle k="01 / About" title="Curious by default." />
+    <SectionTitle k="02 / About" title="About me" />
     <div className="grid gap-10 md:grid-cols-5">
       <Reveal className="space-y-5 text-lg leading-relaxed text-slate-300 md:col-span-3">
         <p>I'm a B.Tech Computer Science (AI & ML) student at MIRAI School of Technology, graduating in 2029. What started with C++ and competitive programming turned into a fascination with how software can <span className="text-white">reason, retrieve and help people</span>.</p>
@@ -63,11 +56,11 @@ export function About() {
 }
 
 export function Skills() {
-  const { noGL } = useLowPower()
+  const { noGL, low } = useLowPower()
   return <section id="skills" className="mx-auto max-w-6xl px-6 py-32">
-    <SectionTitle k="02 / Skills" title="The toolkit." />
-    <div className="grid items-center gap-10 lg:grid-cols-2">
-      <div className="h-[420px]" aria-hidden>{!noGL && <Suspense fallback={null}><SkillOrb /></Suspense>}</div>
+    <SectionTitle k="03 / Skills" title="Tools I use" />
+    <div className={noGL||low?"":"grid items-center gap-10 lg:grid-cols-2"}>
+      {!noGL&&!low&&<div className="h-[420px]" aria-hidden><Suspense fallback={null}><SkillOrb /></Suspense></div>}
       <div className="grid gap-4 sm:grid-cols-2">{Object.entries(skills).map(([cat, list], i) => (
         <Reveal key={cat} delay={i * 0.05}><motion.div whileHover={{ y: -6, rotateX: 4, rotateY: -4 }} className="glass h-full rounded-2xl p-5 [transform-style:preserve-3d]">
           <p className="font-mono text-xs uppercase tracking-widest text-cyan">{cat}</p>
@@ -83,9 +76,10 @@ function TiltCard({ p }: { p: (typeof projects)[number] }) {
     onMouseMove={(e) => { const b = e.currentTarget.getBoundingClientRect(); setR({ x: ((e.clientY - b.top) / b.height - 0.5) * -10, y: ((e.clientX - b.left) / b.width - 0.5) * 10 }) }}
     onMouseLeave={() => setR({ x: 0, y: 0 })} style={{ transform: `perspective(900px) rotateX(${r.x}deg) rotateY(${r.y}deg)` }}
     className="glass group relative flex flex-col overflow-hidden rounded-3xl transition-transform duration-200">
-    <div className="relative h-44 overflow-hidden bg-gradient-to-br from-violet/30 via-ink to-cyan/20">
-      <div className="absolute inset-0 grid place-items-center font-display text-6xl font-bold text-white/10 transition duration-500 group-hover:scale-110">{p.name.split(' ').map((w) => w[0]).join('').slice(0, 3)}</div>
-      <div className="absolute left-4 top-4 flex gap-2">{p.cat.map((c) => <span key={c} className="rounded-full bg-ink/70 px-3 py-1 font-mono text-[11px] text-cyan">{c}</span>)}</div>
+    <div className="project-art">
+      {p.preview!==undefined||p.live==='/explore'
+        ? <img src={'/previews/'+(p.preview??'flight')+'.jpg'} loading="lazy" alt={p.name+' preview'}/>
+        : <div className="diagram" aria-hidden="true"><span>{p.tags[0]}</span><i>↓</i><span>{p.tags.slice(1,3).join(' + ')||p.name}</span></div>}
     </div>
     <div className="flex flex-1 flex-col p-6">
       <h3 className="font-display text-2xl font-bold text-white">{p.name}</h3>
@@ -102,12 +96,16 @@ function TiltCard({ p }: { p: (typeof projects)[number] }) {
 export function Projects() {
   const cats: ('All' | Category)[] = ['All', 'AI/ML', 'Full Stack', 'Web Development']
   const [f, setF] = useState<(typeof cats)[number]>('All')
-  const list = f === 'All' ? projects : projects.filter((p) => p.cat.includes(f as Category))
+  const [query,search]=useState('')
+  const filtered = f === 'All' ? projects : projects.filter((p) => p.cat.includes(f as Category))
+  const list=filtered.filter(p=>[p.name,p.desc,...p.tags].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
   return <section id="projects" className="mx-auto max-w-6xl px-6 py-32">
-    <SectionTitle k="03 / Projects" title="Things I've built." />
-    <div className="mb-10 flex flex-wrap gap-2" role="tablist">{cats.map((c) => <button key={c} role="tab" aria-selected={f === c} onClick={() => setF(c)}
+    <SectionTitle k="01 / Projects" title="Selected projects" />
+    <div className="project-search"><input type="search" placeholder="Search projects or tools" aria-label="Search projects or tools" value={query} onChange={e=>search(e.target.value)}/><span aria-live="polite">{list.length} of {projects.length}</span></div>
+    <div className="mb-10 flex flex-wrap gap-2" role="group" aria-label="Filter projects">{cats.map((c) => <button key={c} aria-pressed={f === c} onClick={() => setF(c)}
       className={`relative rounded-full px-5 py-2 text-sm transition ${f === c ? 'text-ink' : 'text-slate-300 hover:text-white'}`}>
       {f === c && <motion.span layoutId="pill" className="absolute inset-0 rounded-full bg-gradient-to-r from-cyan to-violet" />}<span className="relative">{c}</span></button>)}</div>
+    {!list.length&&<button onClick={()=>{search('');setF('All')}} className="text-cyan">No matches. Show all projects ↗</button>}
     <motion.div layout className="grid gap-6 md:grid-cols-2 lg:grid-cols-3"><AnimatePresence mode="popLayout">{list.map((p) => <TiltCard key={p.name} p={p} />)}</AnimatePresence></motion.div>
   </section>
 }
@@ -118,7 +116,7 @@ export function OpenSource() {
   useEffect(() => { fetch(`https://api.github.com/users/${GITHUB_USER}`).then((r) => r.ok ? r.json() : null).then(setU).catch(() => {}) }, [])
   const orgs = [...new Set(mergedPRs.map((p) => p.repo.split('/')[0]))]
   return <section id="open-source" className="mx-auto max-w-6xl px-6 py-32">
-    <SectionTitle k="04 / Open Source" title="Shipping upstream." />
+    <SectionTitle k="04 / Open source" title="Open source contributions" />
     <div className="grid gap-6 lg:grid-cols-3">
       <Reveal className="glass rounded-3xl p-6">
         <div className="flex items-center gap-4">{u && <img src={u.avatar_url} alt="Aman's GitHub avatar" width={56} height={56} className="rounded-full" loading="lazy" />}
@@ -130,7 +128,7 @@ export function OpenSource() {
       </Reveal>
       <Reveal delay={0.1} className="space-y-3 lg:col-span-2">{mergedPRs.map((p) => (
         <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className="glass group flex items-start gap-4 rounded-2xl p-5 transition hover:border-violet/50">
-          <GitMerge className="mt-1 shrink-0 text-violet" size={20} /><div className="flex-1"><p className="text-white group-hover:text-cyan">{p.title}</p><p className="mt-1 font-mono text-xs text-slate-500">{p.repo}</p></div><ArrowUpRight className="text-slate-500" size={18} /></a>))}</Reveal>
+          <GitMerge className="mt-1 shrink-0 text-violet" size={20} /><div className="min-w-0 flex-1"><p className="text-white group-hover:text-cyan">{p.title}</p><p className="mt-1 font-mono text-xs text-slate-400 break-all">{p.repo}</p></div><ArrowUpRight className="text-slate-500" size={18} /></a>))}</Reveal>
     </div>
     <Reveal delay={0.2} className="glass mt-6 overflow-x-auto rounded-3xl p-6">
       <p className="mb-4 font-mono text-xs uppercase tracking-widest text-slate-500">Contribution graph</p>
@@ -141,7 +139,7 @@ export function OpenSource() {
 
 export function Experience() {
   return <section id="experience" className="mx-auto max-w-6xl px-6 py-32">
-    <SectionTitle k="05 / Experience & Leadership" title="Leading, building, learning." />
+    <SectionTitle k="05 / Experience & Leadership" title="Experience & leadership" />
     <div className="relative ml-3 border-l border-white/10">{timeline.map((t, i) => (
       <Reveal key={t.title} delay={i * 0.08} className="relative mb-12 pl-10">
         <span className="absolute -left-[7px] top-2 h-3.5 w-3.5 rounded-full bg-gradient-to-r from-cyan to-violet shadow-[0_0_20px_#22d3ee]" />
@@ -157,7 +155,7 @@ export function Experience() {
 export function Contact() {
   const [s, setS] = useState<'idle' | 'sending' | 'ok' | 'err'>('idle'), [errs, setErrs] = useState<Record<string, string>>({})
   async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault(); const fd = new FormData(e.currentTarget); const d = Object.fromEntries(fd) as Record<string, string>; const er: Record<string, string> = {}
+    e.preventDefault(); const form=e.currentTarget; const fd = new FormData(form); const d = Object.fromEntries(fd) as Record<string, string>; const er: Record<string, string> = {}
     if (d.name.trim().length < 2) er.name = 'Please enter your name'
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) er.email = 'Please enter a valid email'
     if (d.message.trim().length < 10) er.message = 'Message should be at least 10 characters'
@@ -167,18 +165,18 @@ export function Contact() {
     try {
       if (!key) throw new Error('no key')
       const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...d, access_key: key }) })
-      if (!r.ok) throw new Error(); setS('ok'); e.currentTarget?.reset()
+      if (!r.ok) throw new Error(); setS('ok'); form.reset()
     } catch { setS('err') }
   }
   const field = 'w-full rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-white outline-none transition placeholder:text-slate-500 focus:border-cyan'
   return <section id="contact" className="mx-auto max-w-6xl px-6 py-32">
     <SectionTitle k="07 / Contact" title="Let's build something." />
     <div className="grid gap-10 md:grid-cols-2">
-      <Reveal className="space-y-4 text-slate-300"><p className="text-lg">Looking for an intern who ships? Have an open source idea? My inbox is open.</p>
+      <Reveal className="space-y-4 text-slate-300"><p className="text-lg">I'm looking for software engineering and AI internships. Send me a message about a role or an open source project.</p>
         {links.email && <a href={`mailto:${links.email}`} className="flex items-center gap-3 hover:text-cyan"><Mail size={18} />{links.email}</a>}
         <a href={links.github} target="_blank" rel="noreferrer" className="flex items-center gap-3 hover:text-cyan"><Github size={18} />github.com/{GITHUB_USER}</a>
         <a href={links.linkedin} target="_blank" rel="noreferrer" className="flex items-center gap-3 hover:text-cyan"><Linkedin size={18} />LinkedIn</a></Reveal>
-      <Reveal delay={0.1}><form onSubmit={submit} noValidate className="space-y-4">
+      {import.meta.env.VITE_WEB3FORMS_KEY?<Reveal delay={0.1}><form onSubmit={submit} noValidate className="space-y-4">
         {(['name', 'email', 'message'] as const).map((n) => <div key={n}>
           <label htmlFor={n} className="sr-only">{n}</label>
           {n === 'message' ? <textarea id={n} name={n} rows={5} placeholder="Your message" className={field} aria-invalid={!!errs[n]} />
@@ -188,9 +186,9 @@ export function Contact() {
         <AnimatePresence>{(s === 'ok' || s === 'err') && <motion.div initial={{ opacity: 0, y: 10, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0 }}
           className={`flex items-center gap-3 rounded-2xl p-4 ${s === 'ok' ? 'bg-emerald-500/10 text-emerald-300' : 'bg-rose-500/10 text-rose-300'}`} role="status">
           {s === 'ok' ? <><Check /> Thanks! I'll get back to you soon.</> : <><AlertCircle /> Couldn't send right now — please reach me on LinkedIn.</>}</motion.div>}</AnimatePresence>
-      </form></Reveal>
+      </form></Reveal>:<a className="contact-link" href={links.linkedin} target="_blank" rel="noreferrer">Connect on LinkedIn <ArrowUpRight/></a>}
     </div>
-    <footer className="mt-32 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-sm text-slate-500 md:flex-row"><p>© {new Date().getFullYear()} Aman Kumar</p><p className="font-mono">Built with React · Three.js · Framer Motion</p></footer>
+    <footer className="mt-32 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-sm text-slate-500 md:flex-row"><p>© {copyrightYear} Aman Kumar</p><p className="font-mono">Built with React · Three.js · Framer Motion</p></footer>
   </section>
 }
 

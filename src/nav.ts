@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-/** Client-side navigation between the 3D world (/) and the classic site (/classic). */
+/** Client-side navigation between the 3D flight (/explore) and the classic site (/classic). */
 export function navigate(to: string) {
   if (location.pathname === to) return
   history.pushState({}, '', to)

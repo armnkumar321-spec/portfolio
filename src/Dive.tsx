@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import './dive.css'
 
 export default function Dive(){
+  const [photo,setPhoto] = useState(matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [cycle,replay] = useState(0)
   const intro=useRef<HTMLAudioElement>(null)
   const [playing,setPlaying]=useState(false)
@@ -37,7 +38,7 @@ export default function Dive(){
     return ()=>{detach();track.pause()}
   },[])
   const canvas = useRef<HTMLCanvasElement>(null)
-  const [photo,setPhoto] = useState(matchMedia('(prefers-reduced-motion: reduce)').matches)
+
   useEffect(()=>animatePortrait(canvas.current!,intro.current!,setPhoto),[cycle])
   const play = ()=>{
       sound()
@@ -64,7 +65,7 @@ export default function Dive(){
     </button>
     <footer>
       <p>Software engineer <span>✦</span> AI &amp; open source</p>
-      <nav><a href="/classic">View portfolio ↗</a><a href="/explore">Explore 3D world →</a></nav>
+      <nav><a href="/classic">View portfolio ↗</a><a href="/explore">Infinity Flight →</a></nav>
       {playing&&<button className="soundtrack" onClick={()=>intro.current?.pause()}>Ⅱ  Stop sound</button>}
       <button className="again" onClick={play}>↻　Replay dive</button>
     </footer>

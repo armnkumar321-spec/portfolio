@@ -1,15 +1,13 @@
-import { useState } from 'react'
-import { AnimatePresence } from 'framer-motion'
-import { Cursor } from './components/ui'
+import {useEffect} from 'react'
 import { CinematicHero } from './game/CinematicHero'
-import { Loader, Nav, About, Skills, Projects, OpenSource, Experience, Contact } from './components/Sections'
+import { Nav, About, Skills, Projects, OpenSource, Experience, Contact } from './components/Sections'
 
-/** The original scrolling portfolio, served at /classic. */
-export default function ClassicApp() {
-  const [loading, setLoading] = useState(true)
+export default function ClassicApp(){
+  useEffect(()=>{
+    if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'})
+  },[])
   return <div className="classic-view">
-    <AnimatePresence>{loading && <Loader done={() => setLoading(false)} />}</AnimatePresence>
-    <Cursor /><Nav />
-    <main><CinematicHero /><About /><Skills /><Projects /><OpenSource /><Experience /><Contact /></main>
+    <Nav/>
+    <main><CinematicHero/><Projects/><About/><Skills/><OpenSource/><Experience/><Contact/></main>
   </div>
 }

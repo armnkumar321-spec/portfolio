@@ -1,31 +1,58 @@
-.rush{position:fixed;inset:0;isolation:isolate;background:radial-gradient(ellipse at 50% 52%,#ffcb6e 0%,#fa6262 21%,#731c62 43%,#180f38 69%,#08091e 95%);font:500 15px Inter,sans-serif;color:white;user-select:none;overflow:hidden}
-.solar{position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);width:min(32vh,56vw);aspect-ratio:1;border-radius:100%;background:linear-gradient(#ffffcf,#ff9a49 60%,#ff3355);mask-image:linear-gradient(black 45%,transparent 45%),repeating-linear-gradient(black 0 6%,transparent 6% 8%)}
+.rush{position:fixed;inset:0;isolation:isolate;background:#091420;font:500 15px Inter,sans-serif;color:white;user-select:none;overflow:hidden}
 .rush canvas,.rush:after{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.rush:after{content:'';pointer-events:none;background:linear-gradient(#04041d99,transparent 34%,transparent 63%,#040519ee 94%);z-index:1}
+.rush:after{content:'';pointer-events:none;background:linear-gradient(#030a15aa,transparent 38%,transparent 54%,#040b14ee 95%);z-index:1}
 .rush header,.rush section{position:absolute;z-index:2}
-.rush header,.rush header div{display:flex;align-items:center;gap:10px}
+.rush header,.rush header div,.regions,.modes,.instruments,.metrics{display:flex;align-items:center;gap:10px}
 .rush header{justify-content:space-between;inset:4% 4% auto}
 .rush button,.rush a{cursor:pointer;transition:color .2s,background .2s}
-.rush button{background:#10102f99;border:1px solid #ffffff42;padding:10px 16px;border-radius:30px}
-.rush button:hover,.rush a:hover{color:#65ffff}
-.rush .title,.rush .launch,.telemetry{text-align:center;width:100%;pointer-events:none;text-shadow:0 2px 16px #1f0b39}
-.rush .title{top:16%}
-.rush small,.telemetry{font:600 12px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase}
-.rush h1{font:italic 1000 min(12vw,13vh)/1 'Space Grotesk',sans-serif;letter-spacing:-.08em;margin:10px 0 16px;transform:skew(-5deg);text-shadow:0 5px #421644}
-.rush em{color:#ffba5e}
-.rush .launch{bottom:4%;display:grid;gap:14px;justify-items:center;font-size:13px}
+.rush button{background:#091525a6;border:1px solid #ffffff42;padding:10px 16px;border-radius:30px}
+.rush button:hover,.rush a:hover{color:#ffd297}
+.rush .title,.rush .launch,.telemetry{text-align:center;width:100%;pointer-events:none;text-shadow:0 2px 14px #000b}
+.rush .title{top:14%}
+.rush small,.telemetry,.regions{font:500 12px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase}
+.rush h1{font:700 min(15vw,12vh)/1 'Space Grotesk',sans-serif;letter-spacing:.12em;padding-left:.12em;margin:9px 0 14px}
+.rush .launch{bottom:4%;display:grid;gap:12px;justify-items:center;font-size:13px}
 .launch a,.launch button{pointer-events:auto}
-.rush .go{background:#8ffff6;color:#090d24;font-weight:800;min-width:210px;padding:16px 34px;font-size:16px;box-shadow:0 0 35px #27feff55}
+.rush .go{background:#ffc781;color:#14181c;font-weight:800;min-width:230px;padding:15px 34px;font-size:16px}
 .rush .go:hover{background:white;color:#090d24}
-.launch a{color:#bcbed7}
-.telemetry{top:14%}
-.telemetry progress{display:block;margin:12px auto;width:min(320px,70vw);height:5px;accent-color:cyan}
-.telemetry p{color:#9bffff;font-size:18px;height:42px;animation:signal .4s ease-out}
+.regions span{min-width:148px}
+.rush .regions button{padding:6px 10px}
+.modes{border-radius:30px;background:#081320cc;gap:0;padding:3px}
+.modes button{background:none;border:0;color:#c8d4de;padding:8px 18px}
+.modes [aria-pressed=true]{background:#e5eef4;color:#10181e}
+.launch a{color:#c9d5dd}
+.telemetry{top:13%;padding:0 6%}
+.telemetry progress{display:block;margin:10px auto;width:100%;height:4px;accent-color:#fcbd71}
+.telemetry p{color:#fff;font-size:17px;height:38px;animation:signal .4s ease-out}
+.metrics,.instruments{justify-content:space-between}
+.instruments{position:fixed;bottom:6%;left:6%;right:6%}
+.guide{background:#06121dbb;padding:10px 18px;border-radius:24px;font-size:15px}
 @keyframes signal{from{transform:translateY(12px);opacity:0}}
-.rush .archive{inset:0;margin:auto;width:min(92vw,700px);height:84%;overflow:auto;padding:26px;background:#0a0a23fa;border-radius:20px;border:1px solid #ffffff33;box-shadow:0 0 0 100vmax #020418aa;user-select:text}
-.archive button{float:right}.archive h2{font-size:24px}.archive article{margin-top:22px;border-top:1px solid #ffffff25;padding-top:15px}.archive h3{font-size:19px}.archive p{color:#c3c3dc;line-height:1.5;margin:8px 0}.archive a{margin-right:20px;color:#75fff7}
-@media(max-width:600px){.rush header{font-size:11px;inset:3% 2% auto}.rush header div{gap:4px}.rush header button{padding:8px 7px}.rush .title{top:19%;font-size:13px}.rush small,.telemetry{font-size:10px}.rush .launch{bottom:7%}}
-@media(max-height:620px){.rush .launch{gap:5px;bottom:2%}.rush .title{top:13%;font-size:12px}.rush h1{margin:3px 0}.rush .go{padding:9px}.rush .launch small,.rush .title small{display:none}.telemetry{top:17%}}
-.guide{position:fixed;bottom:8%;left:50%;transform:translateX(-50%);background:#0b0a23cc;padding:10px 18px;border-radius:24px;font-size:15px}
-.rush .title p{text-shadow:0 1px 4px #20072f,0 0 12px #300829}
-@media(min-width:800px){.rush .title{top:13%}}
+.rush .archive{inset:0;margin:auto;width:min(92vw,700px);height:84%;overflow:auto;padding:26px;background:#08121afa;border-radius:20px;border:1px solid #ffffff33;box-shadow:0 0 0 100vmax #020418aa;user-select:text}
+.archive button{float:right}.archive h2{font-size:24px}.archive article{margin-top:22px;border-top:1px solid #ffffff25;padding-top:15px}.archive h3{font-size:19px}.archive p{color:#c3c3dc;line-height:1.5;margin:8px 0}.archive a{margin-right:20px;color:#ffcc89}
+@media(max-width:600px){.rush header{font-size:11px;inset:3% 2% auto}.rush header div{gap:4px}.rush header button{padding:8px 7px}.rush .title{top:16%;font-size:13px;padding:0 7%}.rush small,.telemetry{font-size:10px}.rush .launch{bottom:4%}.guide{padding:9px;font-size:12px}.rush .telemetry p{font-size:13px}}
+@media(max-height:730px){.rush .launch{gap:6px;bottom:2%}.rush .title{top:14%;font-size:12px}.rush h1{margin:3px 0}.rush .go{padding:9px}.rush .launch small,.rush .title small{display:none}.telemetry{top:17%}}
+@media(max-height:510px){.rush .title{top:17%}.rush .launch{display:flex;flex-wrap:wrap;justify-content:center;padding:0 4%}.rush .launch p{display:none}.rush .go{min-width:125px}.rush .title p{display:none}.telemetry p{height:23px}}
+.rush .restore{position:absolute;left:4%;bottom:5%;z-index:3;font-size:13px}
+.stack{color:#b8cbd9;margin-bottom:12px;font:11px 'JetBrains Mono',monospace}
+.arrival{position:fixed;top:72%;width:100%;left:0;animation:approach-sector 1.7s both}
+@keyframes approach-sector{0%{opacity:0;transform:translateY(9px)}30%,65%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+@media(max-width:780px){.rush .restore{left:50%;bottom:auto;top:9%;transform:translateX(-50%);white-space:nowrap;font-size:11px;padding:6px 14px}}
+@media(max-height:550px){.rush .restore{left:3%;transform:none;top:19%}.rush .title h1{font-size:9vh}}
+.rush .camera-mode{position:absolute;right:5%;bottom:16%;z-index:4;font-size:12px;padding:9px 13px}
+.cockpit{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sight{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:18px;color:#baffcd;text-shadow:0 0 4px #142}
+.rush.play:after{background:linear-gradient(#0009,transparent 35%,transparent 68%,#020811bb)}
+@media(max-width:560px){.cockpit{width:155%;left:-27.5%}.rush .camera-mode{bottom:16%;font-size:11px}}
+.archive article{display:flow-root}.archive img{float:right;width:32%;margin:0 0 10px 18px;border-radius:9px}
+@media(max-width:500px){.archive img{display:none}.rush .archive{padding:17px}.rush .archive h2{font-size:18px}}
+.rush .launch .tour-start{position:fixed;right:4%;bottom:5%;padding:11px 16px}
+.rush .guided{pointer-events:auto;position:fixed;left:4%;top:29%;text-align:left;background:#08121bea;border:1px solid #ffffff34;border-radius:18px;padding:20px;width:clamp(250px,26vw,350px);text-transform:none;letter-spacing:0;font:14px/1.5 Inter,sans-serif;animation:signal .4s ease-out}
+.guided img{margin:0 0 16px;border-radius:8px;width:100%;aspect-ratio:1.8;object-fit:cover;object-position:top}
+.guided h2{font:700 26px/1.1 'Space Grotesk';margin:8px 0}
+.guided a{margin-right:18px;color:#ffcb8c}
+.guided p{height:auto;color:#c8d7e4;font-size:14px;margin:0 0 15px;animation:none}
+@media(max-width:800px){.rush .launch .tour-start{position:static;padding:6px 12px}.rush .launch{gap:8px}.rush .guided{top:auto;bottom:3%;width:92%;padding:15px}.guided img{display:none}.guided h2{font-size:21px}.guided p{margin:5px 0;font-size:13px}}
+@media(max-height:740px){.guided img{display:none}.rush .launch{gap:4px}.rush .launch p{display:none}}
+@media(max-height:520px){.rush .guided{top:28%;width:40%;overflow:auto;bottom:3%}.rush .launch .tour-start{position:static}}
+.rush .guided .hold{float:right;font-size:11px;padding:4px 10px;background:#263743}.guided h2{clear:both}
